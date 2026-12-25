@@ -19,3 +19,6 @@ plugins/**/android/.tauri/
 
 *.idsig
 
+
+.kotlin/
+
