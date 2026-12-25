@@ -20,6 +20,9 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.content.res.ColorStateList
+import android.widget.ArrayAdapter
+import android.widget.AutoCompleteTextView
+import android.widget.Filter
 import android.widget.EditText
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -48,6 +51,7 @@ class BrowserActivity : Activity() {
         const val EXTRA_URL = "madify.url"
         const val EXTRA_ADBLOCK = "madify.adblockEnabled"
         const val EXTRA_DESKTOP = "madify.desktopEnabled"
+        const val EXTRA_POPULAR = "madify.popularSites"
         const val EXTRA_BLOCKED = "madify.blockedSuffixes"
 
         const val DESKTOP_USER_AGENT =
@@ -72,9 +76,14 @@ class BrowserActivity : Activity() {
     private var adblockEnabled: Boolean = true
     private var blockedSuffixes: Set<String> = emptySet()
     private lateinit var webView: WebView
-    private lateinit var addressField: EditText
+    private lateinit var addressField: AutoCompleteTextView
     private lateinit var progressBar: ProgressBar
     private lateinit var starButton: ImageView
+    // Master suggestion list; the adapter holds its own copy so
+    // filtering never destroys the source data.
+    private val allSuggestions = mutableListOf<String>()
+    private lateinit var suggestionsAdapter: ArrayAdapter<String>
+    private var popularUrls: List<String> = emptyList()
 
     private fun dp(value: Float): Int =
         (value * resources.displayMetrics.density).toInt()
@@ -162,7 +171,7 @@ class BrowserActivity : Activity() {
             }
         }
 
-        addressField = EditText(this).apply {
+        addressField = AutoCompleteTextView(this).apply {
             hint = "Search or enter address"
             setSingleLine(true)
             imeOptions = EditorInfo.IME_ACTION_GO
@@ -280,6 +289,7 @@ class BrowserActivity : Activity() {
                     if (!url.isNullOrBlank()) {
                         recordHistory(url, view?.title ?: url)
                         updateStar()
+                        refreshSuggestions()
                     }
                 }
 
@@ -372,6 +382,57 @@ class BrowserActivity : Activity() {
                 false
             }
         }
+
+        popularUrls = intent.getStringExtra(EXTRA_POPULAR)
+            ?.split("\n")
+            ?.map { it.substringBefore("\t").trim() }
+            ?.filter { it.isNotEmpty() }
+            ?: emptyList()
+        addressField.threshold = 1
+        suggestionsAdapter = object : ArrayAdapter<String>(
+            this, android.R.layout.simple_dropdown_item_1line, ArrayList<String>(),
+        ) {
+            override fun getFilter(): Filter = object : Filter() {
+                override fun performFiltering(constraint: CharSequence?): FilterResults {
+                    val q = constraint?.toString()?.lowercase() ?: ""
+                    val results = mutableListOf<String>()
+                    if (q.isEmpty()) {
+                        results.addAll(allSuggestions)
+                    } else {
+                        for (u in allSuggestions) {
+                            val host = u.lowercase()
+                                .removePrefix("https://")
+                                .removePrefix("http://")
+                                .removePrefix("www.")
+                            if (host.startsWith(q) || host.contains(q) || u.lowercase().contains(q)) {
+                                results.add(u)
+                            }
+                        }
+                    }
+                    return FilterResults().apply {
+                        count = results.size
+                        values = results
+                    }
+                }
+
+                override fun publishResults(
+                    constraint: CharSequence?,
+                    results: FilterResults?,
+                ) {
+                    @Suppress("UNCHECKED_CAST")
+                    val filtered = results?.values as? List<String> ?: emptyList()
+                    clear()
+                    addAll(filtered)
+                    if (filtered.isNotEmpty()) notifyDataSetChanged() else notifyDataSetInvalidated()
+                }
+            }
+        }
+        addressField.setAdapter(suggestionsAdapter)
+        addressField.setOnItemClickListener { parent, _, position, _ ->
+            val picked = parent.getItemAtPosition(position)
+            if (picked is String) webView.loadUrl(picked)
+        }
+        refreshSuggestions()
 
         val url = intent.getStringExtra(EXTRA_URL)
         if (!url.isNullOrBlank()) {
@@ -546,6 +607,29 @@ class BrowserActivity : Activity() {
             }
             .setNegativeButton("Close", null)
             .show()
+    }
+
+    private fun refreshSuggestions() {
+        if (!::addressField.isInitialized) return
+        val merged = linkedSetOf<String>()
+        val store = loadStore()
+        if (store != null) {
+            for (key in listOf("bookmarks", "history")) {
+                val array = arrayIn(store, key)
+                for (i in array.length() - 1 downTo 0) {
+                    val url = array.optJSONObject(i)?.optString("url") ?: continue
+                    if (url.startsWith("http")) merged.add(url)
+                }
+            }
+        }
+        merged.addAll(popularUrls)
+        allSuggestions.clear()
+        allSuggestions.addAll(merged.take(80))
+        if (::suggestionsAdapter.isInitialized) {
+            suggestionsAdapter.clear()
+            suggestionsAdapter.addAll(allSuggestions)
+            suggestionsAdapter.notifyDataSetChanged()
+        }
     }
 
     private fun loadEntered() {

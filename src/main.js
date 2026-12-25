@@ -344,11 +344,15 @@ async function navigateFromInput(value) {
 }
 
 document.getElementById("address").addEventListener("keydown", (e) => {
-  if (e.key === "Enter") navigateFromInput(e.target.value);
+  if (e.key === "Enter" && !addressAC.chooseSelected()) {
+    navigateFromInput(e.target.value);
+  }
 });
 
 document.getElementById("home-search").addEventListener("keydown", (e) => {
-  if (e.key === "Enter") navigateFromInput(e.target.value);
+  if (e.key === "Enter" && !homeAC.chooseSelected()) {
+    navigateFromInput(e.target.value);
+  }
 });
 
 async function refreshStats() {
@@ -581,6 +585,102 @@ document.getElementById("menu-btn").addEventListener("click", () => {
     document.getElementById("settings-panel").hidden = true;
   }
 });
+
+// --- Autocomplete: bookmarks + history + popular sites (Rust ranks) -------
+
+function attachAutocomplete(inputId, listId) {
+  const input = document.getElementById(inputId);
+  const listEl = document.getElementById(listId);
+  let items = [];
+  let active = -1;
+  let timer = null;
+
+  function hide() {
+    listEl.hidden = true;
+    active = -1;
+  }
+
+  function render() {
+    listEl.innerHTML = "";
+    if (!items.length) {
+      hide();
+      return;
+    }
+    listEl.hidden = false;
+    items.forEach((s, i) => {
+      const row = document.createElement("button");
+      row.type = "button";
+      row.className = "ac-item" + (i === active ? " active" : "");
+      const title = document.createElement("span");
+      title.className = "ac-title";
+      title.textContent = s.title || s.url;
+      const url = document.createElement("span");
+      url.className = "ac-url";
+      url.textContent = s.url;
+      row.append(title, url);
+      row.addEventListener("mousedown", (e) => {
+        e.preventDefault();
+        choose(i);
+      });
+      listEl.append(row);
+    });
+  }
+
+  async function refresh() {
+    try {
+      items = await invoke("suggest_addresses", { query: input.value.trim() });
+    } catch (err) {
+      items = [];
+    }
+    active = -1;
+    render();
+  }
+
+  function choose(i) {
+    const s = items[i];
+    if (!s) return;
+    input.value = s.url;
+    hide();
+    navigateFromInput(s.url);
+  }
+
+  input.addEventListener("input", () => {
+    clearTimeout(timer);
+    timer = setTimeout(refresh, 120);
+  });
+  input.addEventListener("focus", () => {
+    refresh();
+  });
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown" && items.length) {
+      e.preventDefault();
+      active = (active + 1) % items.length;
+      render();
+    } else if (e.key === "ArrowUp" && items.length) {
+      e.preventDefault();
+      active = (active - 1 + items.length) % items.length;
+      render();
+    } else if (e.key === "Escape") {
+      hide();
+    }
+  });
+  document.addEventListener("click", (e) => {
+    if (!input.parentElement.contains(e.target)) hide();
+  });
+
+  return {
+    chooseSelected() {
+      if (active >= 0 && items[active]) {
+        choose(active);
+        return true;
+      }
+      return false;
+    },
+  };
+}
+
+const addressAC = attachAutocomplete("address", "address-suggestions");
+const homeAC = attachAutocomplete("home-search", "home-suggestions");
 
 showAppInfo();
 

@@ -314,6 +314,69 @@ body[lang="fa"] button {
   background: var(--bar);
 }
 
+.ac-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.ac-wrap input {
+  width: 100%;
+}
+
+.ac-list {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  max-height: 320px;
+  overflow-y: auto;
+  z-index: 60;
+  padding: 6px;
+}
+
+.ac-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-radius: 9px;
+  color: var(--text);
+  padding: 9px 12px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.ac-item.active,
+.ac-item:active {
+  background: var(--bar);
+  outline: 1px solid var(--accent);
+}
+
+.ac-title {
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 600;
+}
+
+.ac-url {
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--muted);
+  font-size: 12px;
+}
+
 #address {
   flex: 1;
   height: 44px;

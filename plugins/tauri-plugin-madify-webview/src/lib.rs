@@ -14,6 +14,42 @@ use tauri::plugin::PluginHandle;
 #[cfg(target_os = "android")]
 const PLUGIN_IDENTIFIER: &str = "com.madriztra.madifywebview";
 
+/// Well-known sites offered as address-bar suggestions before the
+/// user has any history/bookmarks. Single source in Rust; the
+/// shell and the Android activity both receive this list.
+pub const POPULAR_SITES: &[(&str, &str)] = &[
+    ("Google", "https://www.google.com"),
+    ("YouTube", "https://www.youtube.com"),
+    ("GitHub", "https://github.com"),
+    ("Wikipedia", "https://www.wikipedia.org"),
+    ("DuckDuckGo", "https://duckduckgo.com"),
+    ("Bing", "https://www.bing.com"),
+    ("Amazon", "https://www.amazon.com"),
+    ("BBC", "https://www.bbc.com"),
+    ("Stack Overflow", "https://stackoverflow.com"),
+    ("Reddit", "https://www.reddit.com"),
+    ("X (Twitter)", "https://x.com"),
+    ("Facebook", "https://www.facebook.com"),
+    ("Instagram", "https://www.instagram.com"),
+    ("Telegram", "https://telegram.org"),
+    ("WhatsApp", "https://www.whatsapp.com"),
+    ("Netflix", "https://www.netflix.com"),
+    ("ChatGPT", "https://chatgpt.com"),
+    ("Yahoo", "https://www.yahoo.com"),
+    ("GitLab", "https://gitlab.com"),
+    ("AliExpress", "https://www.aliexpress.com"),
+    ("eBay", "https://www.ebay.com"),
+    ("IMDb", "https://www.imdb.com"),
+    ("Steam", "https://store.steampowered.com"),
+    ("Twitch", "https://www.twitch.tv"),
+    ("Spotify", "https://open.spotify.com"),
+    ("Vimeo", "https://vimeo.com"),
+    ("Digikala", "https://www.digikala.com"),
+    ("Aparat", "https://www.aparat.com"),
+    ("Varzesh3", "https://www.varzesh3.com"),
+    ("Namasha", "https://www.namasha.com"),
+];
+
 /// Ad/tracker host suffixes blocked by the browser. Single source
 /// of truth owned by Rust: the app uses it for navigation guarding
 /// and passes it to the Android activity, which owns no list.
@@ -73,6 +109,11 @@ impl<R: Runtime> MadifyWebview<R> {
                     "adblockEnabled": adblock_enabled,
                     "desktopEnabled": desktop_mode,
                     "blockedSuffixes": BLOCKED_SUFFIXES.join(","),
+                    "popularSites": POPULAR_SITES
+                        .iter()
+                        .map(|(title, url)| format!("{url}\t{title}"))
+                        .collect::<Vec<_>>()
+                        .join("\n"),
                 }),
             )
             .map_err(|e| Box::new(e) as Box<dyn std::error::Error>)?;

@@ -12,7 +12,10 @@
         <svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3.5 8-7 10-3.5-2-7-5-7-10V6Z"/></svg>
         <span id="shields-badge" class="badge" hidden>0</span>
       </button>
-      <input id="address" type="text" inputmode="url" placeholder="Search or enter address" data-i18n-ph="addressPh" autocomplete="off" spellcheck="false" />
+      <div class="ac-wrap">
+        <input id="address" type="text" inputmode="url" placeholder="Search or enter address" data-i18n-ph="addressPh" autocomplete="off" spellcheck="false" />
+        <div id="address-suggestions" class="ac-list" hidden></div>
+      </div>
       <button id="star-btn" class="icon-btn" aria-label="Bookmark"><svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.8-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.4l6.1-.8Z"/></svg></button>
     </header>
 
@@ -78,7 +81,10 @@
 
       <img class="hero" src="simorgh-hero.jpg" alt="Simorgh, the mythical bird, soaring over a volcanic landscape at sunset" />
 
-      <input id="home-search" type="text" inputmode="url" placeholder="Search or type a URL" data-i18n-ph="homeSearchPh" autocomplete="off" spellcheck="false" />
+      <div class="ac-wrap">
+        <input id="home-search" type="text" inputmode="url" placeholder="Search or type a URL" data-i18n-ph="homeSearchPh" autocomplete="off" spellcheck="false" />
+        <div id="home-suggestions" class="ac-list" hidden></div>
+      </div>
 
       <div class="stats">
         <div class="stat-card" id="stat-blocked-card">

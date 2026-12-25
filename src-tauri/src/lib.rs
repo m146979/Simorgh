@@ -578,6 +578,84 @@ fn get_settings(
     settings_snapshot(&store, &scam)
 }
 
+/// Address-bar suggestion: bookmarks and history first, then
+/// well-known sites. Ranked by host-prefix match, then source.
+#[derive(Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct Suggestion {
+    title: String,
+    url: String,
+    source: &'static str,
+}
+
+fn rank_suggestions(
+    candidates: Vec<(String, String, &'static str)>,
+    query: &str,
+) -> Vec<Suggestion> {
+    let q = query.trim().to_lowercase();
+    let mut seen = std::collections::HashSet::new();
+    let mut scored: Vec<(u8, u8, Suggestion)> = Vec::new();
+    for (title, url, source) in candidates {
+        let key = url.trim_end_matches('/').to_lowercase();
+        if !seen.insert(key.clone()) {
+            continue;
+        }
+        let host = key
+            .strip_prefix("https://")
+            .or_else(|| key.strip_prefix("http://"))
+            .unwrap_or(&key)
+            .strip_prefix("www.")
+            .unwrap_or(&key);
+        let host = host.split('/').next().unwrap_or(host);
+        let score = if q.is_empty() {
+            3
+        } else if host.starts_with(&q) {
+            0
+        } else if key.contains(&q) {
+            1
+        } else if title.to_lowercase().contains(&q) {
+            2
+        } else {
+            continue;
+        };
+        let source_rank = match source {
+            "bookmark" => 0,
+            "history" => 1,
+            _ => 2,
+        };
+        scored.push((
+            score,
+            source_rank,
+            Suggestion { title, url, source },
+        ));
+    }
+    scored.sort_by_key(|(score, rank, _)| (*score, *rank));
+    scored.truncate(8);
+    scored.into_iter().map(|(_, _, s)| s).collect()
+}
+
+#[tauri::command]
+fn suggest_addresses(
+    store: tauri::State<'_, StoreState>,
+    query: String,
+) -> Vec<Suggestion> {
+    let (bookmarks, history) = {
+        let data = store.lock();
+        (data.bookmarks.clone(), data.history.clone())
+    };
+    let mut candidates: Vec<(String, String, &'static str)> = Vec::new();
+    for b in &bookmarks {
+        candidates.push((b.title.clone(), b.url.clone(), "bookmark"));
+    }
+    for h in history.iter().rev() {
+        candidates.push((h.title.clone(), h.url.clone(), "history"));
+    }
+    for (title, url) in tauri_plugin_madify_webview::POPULAR_SITES {
+        candidates.push((title.to_string(), url.to_string(), "popular"));
+    }
+    rank_suggestions(candidates, &query)
+}
+
 /// Turns the ad/tracker guard on or off and persists the choice.
 #[tauri::command]
 fn set_adblock_enabled(
@@ -863,8 +941,49 @@ pub fn run() {
             set_scam_protection_enabled,
             refresh_scam_db,
             set_language,
-            request_default_browser
+            request_default_browser,
+            suggest_addresses
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
+}
+
+#[cfg(test)]
+mod suggest_tests {
+    use super::rank_suggestions;
+
+    fn sample() -> Vec<(String, String, &'static str)> {
+        vec![
+            ("My GitHub Mirror".into(), "https://git.example.com".into(), "bookmark"),
+            ("GitHub".into(), "https://github.com".into(), "history"),
+            ("GitLab".into(), "https://gitlab.com".into(), "popular"),
+            ("Google".into(), "https://www.google.com".into(), "popular"),
+        ]
+    }
+
+    #[test]
+    fn prefix_host_wins_then_bookmark_then_history_then_popular() {
+        let out = rank_suggestions(sample(), "git");
+        assert_eq!(out.len(), 3);
+        assert_eq!(out[0].url, "https://git.example.com");
+        assert_eq!(out[0].source, "bookmark");
+        assert_eq!(out[1].url, "https://github.com");
+        assert_eq!(out[2].url, "https://gitlab.com");
+    }
+
+    #[test]
+    fn empty_query_lists_bookmarks_first() {
+        let out = rank_suggestions(sample(), "");
+        assert_eq!(out[0].source, "bookmark");
+        assert_eq!(out[1].source, "history");
+    }
+
+    #[test]
+    fn title_match_and_dedup() {
+        let mut cands = sample();
+        cands.push(("GitHub".into(), "https://github.com/".into(), "popular"));
+        let out = rank_suggestions(cands, "hub");
+        assert!(out.iter().any(|s| s.url == "https://github.com"));
+        assert_eq!(out.iter().filter(|s| s.source == "history").count(), 1);
+    }
 }

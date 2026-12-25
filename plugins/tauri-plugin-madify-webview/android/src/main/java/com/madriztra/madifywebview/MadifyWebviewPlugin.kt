@@ -18,6 +18,7 @@ class OpenBrowserArgs {
     var adblockEnabled: Boolean = false
     var desktopEnabled: Boolean = false
     var blockedSuffixes: String? = null
+    var popularSites: String? = null
 }
 
 @InvokeArg
@@ -33,6 +34,7 @@ class MadifyWebviewPlugin(private val activity: Activity) : Plugin(activity) {
         private var lastAdblock: Boolean = true
         private var lastDesktop: Boolean = false
         private var lastBlocked: String = ""
+        private var lastPopular: String = ""
         private var handledViewUrl: String? = null
     }
 
@@ -56,6 +58,7 @@ class MadifyWebviewPlugin(private val activity: Activity) : Plugin(activity) {
             putExtra(BrowserActivity.EXTRA_ADBLOCK, lastAdblock)
             putExtra(BrowserActivity.EXTRA_DESKTOP, lastDesktop)
             putExtra(BrowserActivity.EXTRA_BLOCKED, lastBlocked)
+            putExtra(BrowserActivity.EXTRA_POPULAR, lastPopular)
         }
         activity.startActivity(browserIntent)
     }
@@ -67,11 +70,13 @@ class MadifyWebviewPlugin(private val activity: Activity) : Plugin(activity) {
             lastAdblock = args.adblockEnabled
             lastDesktop = args.desktopEnabled
             lastBlocked = args.blockedSuffixes ?: ""
+            lastPopular = args.popularSites ?: ""
             val intent = Intent(activity, BrowserActivity::class.java)
             intent.putExtra(BrowserActivity.EXTRA_URL, args.url)
             intent.putExtra(BrowserActivity.EXTRA_ADBLOCK, args.adblockEnabled)
             intent.putExtra(BrowserActivity.EXTRA_DESKTOP, args.desktopEnabled)
             intent.putExtra(BrowserActivity.EXTRA_BLOCKED, args.blockedSuffixes ?: "")
+            intent.putExtra(BrowserActivity.EXTRA_POPULAR, args.popularSites ?: "")
             activity.startActivity(intent)
             invoke.resolve()
         } catch (ex: Exception) {

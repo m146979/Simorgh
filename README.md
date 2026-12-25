@@ -344,6 +344,24 @@ stays untouched as the reference implementation.
   `com.madriztra.madify.tauri`; a bare `ACTION_VIEW` intent
   (cold and warm) opened the page in `BrowserActivity`.
 
+## Step 20 (done): address autocomplete everywhere
+
+- Rust `suggest_addresses(query)`: bookmarks, then history,
+  then 30 well-known sites (single list in the plugin crate,
+  also sent to Android). Ranked by host-prefix match, then
+  source; deduplicated by normalized URL. Unit-tested.
+- Shell: dropdown under both the address bar and the home
+  search box — typing, arrow keys, Enter to accept, Esc/outside
+  click to dismiss.
+- `BrowserActivity`: the omnibox is an `AutoCompleteTextView`
+  fed from the same store file (bookmarks/history) plus the
+  Rust-supplied popular list, with a custom filter that
+  matches on host (the platform filter only matches from the
+  start of the full URL string).
+- Verified on the emulator: "goo" → Google, "exam" → the
+  visited Example Domain entries, "you" → YouTube, and in the
+  native activity "git" + DPAD_DOWN/Enter loaded github.com.
+
 ## Roadmap (next small steps)
 3. Page loading: decide how external URLs render inside a Tauri shell
    (the frontend itself lives in a WebView — navigating it away loses
