@@ -328,6 +328,22 @@ stays untouched as the reference implementation.
   back restores English; starring a page in `BrowserActivity`
   lands in the shell's bookmark list.
 
+## Step 19 (done): usable as the default browser
+
+- `MainActivity` declares a `VIEW`/`BROWSABLE` intent filter for
+  http/https (with `DEFAULT`), making the app eligible for the
+  Android `ROLE_BROWSER` system role.
+- Settings gained a **Default browser** row: it checks role
+  status on load and, on tap, shows the system role dialog via
+  the native plugin (`requestDefaultBrowser`, check-only mode
+  for the status read).
+- Incoming links open in `BrowserActivity` both cold
+  (plugin `load()` handles the launching intent) and warm
+  (`onNewIntent`), reusing the last ad-block/desktop flags.
+- Verified on the emulator: role holder became
+  `com.madriztra.madify.tauri`; a bare `ACTION_VIEW` intent
+  (cold and warm) opened the page in `BrowserActivity`.
+
 ## Roadmap (next small steps)
 3. Page loading: decide how external URLs render inside a Tauri shell
    (the frontend itself lives in a WebView — navigating it away loses

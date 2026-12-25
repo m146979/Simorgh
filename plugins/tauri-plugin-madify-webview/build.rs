@@ -1,4 +1,4 @@
-const COMMANDS: &[&str] = &["open_browser"];
+const COMMANDS: &[&str] = &["open_browser", "request_default_browser"];
 
 fn main() {
     tauri_plugin::Builder::new(COMMANDS)

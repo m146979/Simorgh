@@ -37,6 +37,11 @@ const STR = {
     scamProtection: "Scam protection",
     saved: "Saved",
     language: "Language",
+    defaultBrowser: "Default browser",
+    setDefault: "Set as default",
+    defSetShort: "Default ✓",
+    defSet: "Simorgh is your default browser",
+    defPrompt: "Choose Simorgh in the system dialog",
     navigate: "navigate →",
     downloaded: "downloaded",
     bytes: "bytes",
@@ -94,6 +99,11 @@ const STR = {
     scamProtection: "حفاظت در برابر کلاهبرداری",
     saved: "ذخیره‌شده‌ها",
     language: "زبان",
+    defaultBrowser: "مرورگر پیش‌فرض",
+    setDefault: "تنظیم به‌عنوان پیش‌فرض",
+    defSetShort: "پیش‌فرض ✓",
+    defSet: "سیمرغ مرورگر پیش‌فرض شماست",
+    defPrompt: "سیمرغ را در پنجره سیستمی انتخاب کنید",
     navigate: "برو به",
     downloaded: "دانلود شد",
     bytes: "بایت",
@@ -144,6 +154,10 @@ function applyLanguage(next) {
   document.getElementById("lang-en")?.classList.toggle("active", lang === "en");
   document.getElementById("lang-fa")?.classList.toggle("active", lang === "fa");
   renderAdblockBtn();
+  const setDefaultBtn = document.getElementById("set-default-btn");
+  if (setDefaultBtn && typeof defaultHeld !== "undefined") {
+    setDefaultBtn.textContent = defaultHeld ? t("defSetShort") : t("setDefault");
+  }
   refreshStats();
 }
 
@@ -298,6 +312,10 @@ async function showAppInfo() {
     renderShortcuts(bookmarks);
     const settings = await invoke("get_settings");
     applySettings(settings);
+    try {
+      defaultHeld = await invoke("request_default_browser", { checkOnly: true });
+      renderDefaultBtn();
+    } catch (err) { /* desktop */ }
     updateTabsBadge((await invoke("list_tabs")).length);
     await refreshStats();
   } catch (err) {
@@ -565,6 +583,22 @@ document.getElementById("menu-btn").addEventListener("click", () => {
 });
 
 showAppInfo();
+
+const setDefaultBtn = document.getElementById("set-default-btn");
+let defaultHeld = false;
+
+function renderDefaultBtn() {
+  setDefaultBtn.textContent = defaultHeld ? t("defSetShort") : t("setDefault");
+  setDefaultBtn.classList.toggle("active", defaultHeld);
+}
+
+setDefaultBtn.addEventListener("click", async () => {
+  try {
+    defaultHeld = await invoke("request_default_browser", { checkOnly: false });
+    renderDefaultBtn();
+    appInfoEl.textContent = t(defaultHeld ? "defSet" : "defPrompt");
+  } catch (err) { /* desktop / unsupported */ }
+});
 
 document.getElementById("lang-en").addEventListener("click", async () => {
   try {

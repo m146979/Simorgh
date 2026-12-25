@@ -307,6 +307,18 @@
           "markdownDescription": "Denies the open_browser command without any pre-configured scope."
         },
         {
+          "description": "Enables the request_default_browser command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-request-default-browser",
+          "markdownDescription": "Enables the request_default_browser command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the request_default_browser command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-request-default-browser",
+          "markdownDescription": "Denies the request_default_browser command without any pre-configured scope."
+        },
+        {
           "description": "\n#### This default permission set includes:\n\n- `allow-open-browser`",
           "type": "string",
           "const": "default",

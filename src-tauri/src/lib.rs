@@ -486,6 +486,28 @@ fn set_language(
     Ok(settings_snapshot(&store, &scam))
 }
 
+/// Checks (check_only) or requests the Android default-browser
+/// role via the native plugin. Desktop always returns false.
+#[tauri::command]
+fn request_default_browser(
+    app: tauri::AppHandle,
+    check_only: bool,
+) -> Result<bool, String> {
+    #[cfg(target_os = "android")]
+    {
+        use tauri_plugin_madify_webview::MadifyWebviewExt;
+        return app
+            .madify_webview()
+            .request_default_browser(check_only)
+            .map_err(|e| e.to_string());
+    }
+    #[cfg(not(target_os = "android"))]
+    {
+        let _ = check_only;
+        Ok(false)
+    }
+}
+
 /// Fetches the latest Motmaenbash database now; returns entry count.
 #[tauri::command]
 async fn refresh_scam_db(
@@ -840,7 +862,8 @@ pub fn run() {
             set_desktop_mode,
             set_scam_protection_enabled,
             refresh_scam_db,
-            set_language
+            set_language,
+            request_default_browser
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

@@ -40,4 +40,30 @@ Denies the open_browser command without any pre-configured scope.
 
 </td>
 </tr>
+
+<tr>
+<td>
+
+`madify-webview:allow-request-default-browser`
+
+</td>
+<td>
+
+Enables the request_default_browser command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`madify-webview:deny-request-default-browser`
+
+</td>
+<td>
+
+Denies the request_default_browser command without any pre-configured scope.
+
+</td>
+</tr>
 </table>

@@ -83,6 +83,31 @@ impl<R: Runtime> MadifyWebview<R> {
         }
         Ok(())
     }
+
+    /// Whether we hold the default-browser role; with
+    /// `check_only=false` also shows the system role dialog.
+    pub fn request_default_browser(
+        &self,
+        check_only: bool,
+    ) -> Result<bool, Box<dyn std::error::Error>> {
+        #[cfg(mobile)]
+        {
+            let value: serde_json::Value = self.handle.run_mobile_plugin(
+                "requestDefaultBrowser",
+                serde_json::json!({ "checkOnly": check_only }),
+            )
+            .map_err(|e| Box::new(e) as Box<dyn std::error::Error>)?;
+            return Ok(value
+                .get("held")
+                .and_then(|v| v.as_bool())
+                .unwrap_or(false));
+        }
+        #[cfg(not(mobile))]
+        {
+            let _ = check_only;
+            Ok(false)
+        }
+    }
 }
 
 /// Extensions to [`tauri::App`]/[`tauri::AppHandle`] to access the plugin.
@@ -103,6 +128,18 @@ async fn open_browser<R: Runtime>(app: tauri::AppHandle<R>, url: String) -> Resu
         .map_err(|e| e.to_string())
 }
 
+/// Checks (check_only) or requests (shows the system dialog for)
+/// the Android default-browser role. Returns whether we hold it.
+#[tauri::command]
+async fn request_default_browser<R: Runtime>(
+    app: tauri::AppHandle<R>,
+    check_only: bool,
+) -> Result<bool, String> {
+    app.madify_webview()
+        .request_default_browser(check_only)
+        .map_err(|e| e.to_string())
+}
+
 /// Initializes the plugin.
 pub fn init<R: Runtime>() -> TauriPlugin<R> {
     tauri::plugin::Builder::new("madify-webview")
@@ -118,6 +155,6 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             });
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![open_browser])
+        .invoke_handler(tauri::generate_handler![open_browser, request_default_browser])
         .build()
 }
