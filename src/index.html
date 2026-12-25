@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Simorgh</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="address-bar">
+      <button id="shields-btn" class="icon-btn badge-host" aria-label="Brave Shields — ad-block">
+        <svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3.5 8-7 10-3.5-2-7-5-7-10V6Z"/></svg>
+        <span id="shields-badge" class="badge" hidden>0</span>
+      </button>
+      <input id="address" type="text" inputmode="url" placeholder="Search or enter address" data-i18n-ph="addressPh" autocomplete="off" spellcheck="false" />
+      <button id="star-btn" class="icon-btn" aria-label="Bookmark"><svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.8-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.4l6.1-.8Z"/></svg></button>
+    </header>
+
+    <section id="settings-panel" hidden>
+      <div class="settings-title" data-i18n="settings">Settings</div>
+      <div class="setting-row">
+        <span data-i18n="theme">Theme</span>
+        <div id="theme-list"></div>
+      </div>
+      <div class="setting-row">
+        <span data-i18n="desktopSite">Desktop site</span>
+        <button id="desktop-toggle" class="toggle">Off</button>
+      </div>
+      <div class="setting-row">
+        <span data-i18n="adblock">Ad-block</span>
+        <button id="adblock-toggle" class="toggle">On</button>
+      </div>
+      <div class="setting-row">
+        <span><span data-i18n="scamProtection">Scam protection</span><br /><small id="scam-status" class="setting-sub">Motmaenbash database</small></span>
+        <button id="scam-toggle" class="toggle">On</button>
+      </div>
+      <div class="setting-row">
+        <span data-i18n="language">Language</span>
+        <span>
+          <button id="lang-en" class="toggle">EN</button>
+          <button id="lang-fa" class="toggle">فارسی</button>
+        </span>
+      </div>
+      <div class="setting-row">
+        <span data-i18n="saved">Saved</span>
+        <span>
+          <button id="open-bookmarks" class="toggle" data-i18n="bookmarks">Bookmarks</button>
+          <button id="open-downloads" class="toggle" data-i18n="downloads">Downloads</button>
+        </span>
+      </div>
+    </section>
+
+    <section id="menu-panel" hidden>
+      <button class="menu-row" id="menu-history"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span data-i18n="history">History</span></button>
+      <button class="menu-row" id="menu-bookmarks"><svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.8-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.4l6.1-.8Z"/></svg><span data-i18n="bookmarks">Bookmarks</span></button>
+      <button class="menu-row" id="menu-downloads"><svg viewBox="0 0 24 24"><path d="M12 3v11"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg><span data-i18n="downloads">Downloads</span></button>
+      <button class="menu-row" id="menu-private"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span data-i18n="newPrivate">New private tab</span></button>
+      <button class="menu-row" id="menu-ember"><svg viewBox="0 0 24 24"><path d="M12 22c4.2 0 7-3 7-7.2 0-3-1.9-5.2-3.4-7.1C14.1 5.9 13.2 4 13 2c-3.1 2-5.2 4.7-5.2 7.3-1-.6-1.7-1.4-2.1-2.7C5.2 8.3 5 10 5 12c0 5.6 3 10 7 10Z"/></svg><span data-i18n="emberTab">Ember tab (5 min)</span></button>
+      <button class="menu-row" id="menu-download"><svg viewBox="0 0 24 24"><path d="M12 3v11"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg><span data-i18n="downloadPage">Download this page</span></button>
+      <button class="menu-row" id="menu-settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></svg><span data-i18n="settings">Settings</span></button>
+    </section>
+
+    <section id="list-panel" hidden>
+      <div class="list-head">
+        <span id="list-title">List</span>
+        <button id="list-close" class="icon-btn" aria-label="Close panel">&#10005;</button>
+      </div>
+      <div id="list-body"></div>
+    </section>
+
+    <main id="home">
+      <h1>Simorgh</h1>
+      <p class="tagline" data-i18n="tagline">Lightweight browsing, still just getting started.</p>
+
+      <img class="hero" src="simorgh-hero.jpg" alt="Simorgh, the mythical bird, soaring over a volcanic landscape at sunset" />
+
+      <input id="home-search" type="text" inputmode="url" placeholder="Search or type a URL" data-i18n-ph="homeSearchPh" autocomplete="off" spellcheck="false" />
+
+      <div class="stats">
+        <div class="stat-card" id="stat-blocked-card">
+          <div class="stat-num" id="stat-blocked">0</div>
+          <div class="stat-label" data-i18n="statBlocked">Ads blocked</div>
+        </div>
+        <div class="stat-card" id="stat-history-card">
+          <div class="stat-num" id="stat-history">0</div>
+          <div class="stat-label" data-i18n="statHistory">Pages visited</div>
+        </div>
+        <div class="stat-card" id="stat-downloads-card">
+          <div class="stat-num" id="stat-downloads">0</div>
+          <div class="stat-label" data-i18n="statDownloads">Downloads</div>
+        </div>
+      </div>
+
+      <h2 data-i18n="shortcuts">Shortcuts</h2>
+      <p class="hint" id="home-hint" data-i18n="starHint">Star a page to pin it here.</p>
+      <div id="shortcuts" class="shortcuts"></div>
+      <p id="app-info" class="rust-info">calling Rust…</p>
+    </main>
+
+    <footer class="toolbar">
+      <button class="icon-btn tb" id="back-btn" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg><span class="tb-label" data-i18n="back">Back</span></button>
+      <button class="icon-btn tb" id="forward-btn" aria-label="Forward"><svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg><span class="tb-label" data-i18n="forward">Forward</span></button>
+      <button class="icon-btn tb" id="home-btn" aria-label="Home"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-6h6v6"/></svg><span class="tb-label" data-i18n="home">Home</span></button>
+      <button class="icon-btn tb" id="new-tab-btn" aria-label="New tab"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span class="tb-label" data-i18n="newTab">New tab</span></button>
+      <button class="icon-btn tb badge-host" id="tabs-btn" aria-label="Tabs"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span class="tb-label" data-i18n="tabs">Tabs</span><span id="tabs-badge" class="badge" hidden>0</span></button>
+      <button class="icon-btn tb" id="menu-btn" aria-label="Menu"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.6" fill="currentColor" stroke="none"/></svg><span class="tb-label" data-i18n="menu">Menu</span></button>
+    </footer>
+
+    <script src="main.js"></script>
+  </body>
+</html>
